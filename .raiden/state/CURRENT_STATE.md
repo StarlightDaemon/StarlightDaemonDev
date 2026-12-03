@@ -44,6 +44,6 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 
 ## Known Constraints
 
-- `afterglows_staging/` is retained non-production reference material — not the live Afterglows site.
+- `afterglows_staging/` is only an entry in `.gitignore`. Its prototypes were untracked in `df03a1c` and are now kept outside the repository; they were never the live Afterglows site.
 - `concepts/` and `ideas/` are tracked architectural thoughts, not production code.
 - `archive/` is only an entry in `.gitignore` for local retired material. It has never been tracked or published, and the current checkout has no such folder.
