@@ -347,7 +347,7 @@ img {
     margin: 0;
     line-height: 1.1;
     text-shadow: 0 0 10px var(--accent-glow);
-    animation: glow 2s ease-in-out infinite alternate;
+    animation: glow 2s ease-in-out 2 alternate;
     position: relative;
     display: inline-block;
 }
@@ -357,7 +357,7 @@ img {
     content: '_';
     display: inline-block;
     margin-left: 0.2em;
-    animation: cursor-blink 1s step-end infinite;
+    animation: cursor-blink 1s step-end 4;
     color: var(--accent-primary);
     text-shadow: none;
     opacity: 1;
