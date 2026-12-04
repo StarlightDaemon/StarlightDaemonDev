@@ -97,4 +97,5 @@ document.addEventListener('DOMContentLoaded', function () {
             toggleBtn.focus();
         }
     });
+    toggleBtn.hidden = false;
 });

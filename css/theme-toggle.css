@@ -21,6 +21,10 @@
     font-family: var(--font-mono);
 }
 
+.toggle-btn[hidden] {
+    display: none;
+}
+
 .toggle-btn:hover {
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 var(--accent-primary);
