@@ -66,8 +66,8 @@ A live terminal/info widget in the upper-right corner of the header showing dyna
 4. **Mini Terminal**: Rotating tech stack one-liners
 5. **Visitor Counter**: Retro hit counter aesthetic
 
-### Reserved CSS Class
-`.upper-right-info` - Placeholder kept in `styles.css` for future use
+### Historical CSS Class
+The original widget used `.upper-right-info`. Its styles are available in Git history.
 
 ---
 
