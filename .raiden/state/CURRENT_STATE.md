@@ -27,7 +27,7 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 - SEO: canonical link, Open Graph tags, `robots.txt`, `sitemap.xml` present (commit `b4724e2`).
 - Launch-readiness changes (`a08b44d`) and the 2026-09-19 refinement plus distribution hardening (`de53209`) are deployed. On 2026-11-10 the Pages build for `de53209` succeeded and the live site served the new asset versions. The Pages/Jekyll pass-through remains intentional.
 - Logo converted to WebP with PNG fallback, explicit dimensions set (commit `78d4b0b`).
-- `afterglows_staging/` and `tests/` are ignored local reference directories, absent from tracked deployment input. `_checks/` holds regression checks and uses Jekyll's underscore-directory exclusion. `_config.yml` excludes repository docs and tooling from the published site (live 404s confirmed 2026-11-10). CI (`verify-site.yml`) runs `scripts/validate-site.mjs` and `_checks/` on pushes and pull requests to `main`.
+- Local prototypes and experiments live outside the repository. Their legacy directory names remain ignored. `_checks/` holds regression checks and uses Jekyll's underscore-directory exclusion. `_config.yml` excludes repository docs and tooling from the published site (live 404s confirmed 2026-11-10). CI (`verify-site.yml`) runs `scripts/validate-site.mjs` and `_checks/` on pushes and pull requests to `main`.
 - The `protect-main` repository ruleset applies only to `main` and blocks force-push and deletion for everyone, with no bypass actors (owner and agent tokens included). Normal pushes are allowed. There are no required status checks: CI reports on every push but does not block deployment. An intentional history rewrite requires temporarily disabling the ruleset.
 - Preview and verification commands are documented in `README.md`; the preview serves unchanged files on localhost through Python without reload-code injection.
 - `.gitattributes` present for consistent line endings (commit `cdca54d`).
@@ -36,7 +36,7 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 
 ## In Progress
 
-- None. `v1.1.0` (2026-11-10) covers all changes through the release commit; new work goes under `CHANGELOG.md` [Unreleased].
+- The latest tag is `v1.1.0` (2026-11-10). The Interlude project card is on `main` as of `8636b3e`. See the changelog for subsequent untagged changes.
 
 ## Not Yet Done
 

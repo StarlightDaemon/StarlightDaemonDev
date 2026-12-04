@@ -4,7 +4,7 @@ The source of the live portfolio site https://www.starlightdaemon.dev/: plain st
 
 ## Run and test
 
-No install step. Node.js 18+ for the checks; Python 3 for the preview.
+No install step. Node.js 24 for the checks; Python 3 for the preview.
 
 - Static checks: `node scripts/validate-site.mjs`
 - Regression tests: `node --test "_checks/*.test.cjs"`
@@ -27,7 +27,7 @@ CI (`.github/workflows/verify-site.yml`) runs both check suites on Linux for eve
 - **Every push to `main` deploys the live site** through GitHub Pages. Pushing is a deployment. See Standing delegation v1 in AGENTS.md. The `protect-main` ruleset blocks force-push and deletion of `main` for everyone.
 - When you add a tracked file that isn't part of the site, add it to the `exclude` list in `_config.yml`, or Pages will publish it.
 - Keep the Content Security Policy (`default-src 'self'`, no `unsafe-inline`) on every production page, and update the SRI hash when `css/fonts.css` changes.
-- Project sites with their own repositories and domains (Afterglows, the homelab site) are only linked from here (D-001, D-002). `afterglows_staging/` and `tests/` are ignored local reference folders, not live code.
+- Project sites with their own repositories and domains (Afterglows, the homelab site) are only linked from here (D-001, D-002). Local prototypes and experiments live outside this repository, as listed in the workspace map.
 - New changes go under `[Unreleased]` in `CHANGELOG.md`.
 - No `Co-Authored-By` or other agent attribution lines in commits; the `commit-msg` hook enforces this. Never bypass it.
 - Don't edit `.raiden/writ/` or `.raiden/instance/`. They're historical RAIDEN v2 text kept for the old tooling. Where they, `.raiden/README.md` or `.raiden/local/` disagree with this file, this file wins.
@@ -39,7 +39,7 @@ This file and `.raiden/state/` are authoritative for this repo. Read in this ord
 2. The `## Active` section at the top of `.raiden/state/OPEN_LOOPS.md`: open, deferred and held items (statuses: `open`, `deferred`, `held: <who>`, `no-action`, `accepted`, `closed`).
 3. Only when needed: `DECISIONS.md` (IDs `D-0xx`), `WORK_LOG.md` and `CHANGELOG.md` (history and evidence). Audit and remediation reports in the repo root are gitignored on purpose (see `.gitignore`), so they exist only in the owner's local checkout and are never published; don't commit them.
 
-Current picture: nothing open or deferred. `v1.1.0` (2026-11-10) is the latest release and is live.
+The latest tag is `v1.1.0` (2026-11-10). Subsequent changes on `main` are published through Pages and listed under `[Unreleased]`.
 
 Update `CURRENT_STATE.md` and `OPEN_LOOPS.md` when you finish or pause work. Keep one home per fact and link evidence; don't paste it in. Never renumber or reuse a loop or decision ID. Medium+ audit findings become loops.
 

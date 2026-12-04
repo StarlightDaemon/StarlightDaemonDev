@@ -27,6 +27,11 @@ old_brain/
 # Node.js (if using local packages)
 node_modules/
 
+# Local environment files
+.env
+.env.*
+!.env.example
+
 # Local tooling scratch
 .codex
 
