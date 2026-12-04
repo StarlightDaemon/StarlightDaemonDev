@@ -2,6 +2,7 @@
 // Static regression checks, not a browser or WCAG conformance audit.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -28,10 +29,27 @@ function attribute(tag, name) {
     return null;
 }
 
+// Keep the existing security policy explicit so edits to any production page
+// are reviewed when they change which resources a browser may load.
+const requiredPolicy = [
+    "default-src 'self'", "style-src 'self'", "script-src 'self'", "img-src 'self' data:",
+    "connect-src 'none'", "object-src 'none'", "frame-src 'none'", "form-action 'none'", "base-uri 'none'",
+].sort();
+
 for (const file of ['index.html', '404.html', 'homelab.html']) {
     const html = read(file);
     requireCheck(/<html\b[^>]*\blang=["']en["']/i.test(html), file + ': missing document language');
     requireCheck(/<title>[^<]+<\/title>/i.test(html), file + ': missing page title');
+
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
+    const headTags = head.replace(/<!--[\s\S]*?-->/g, '').match(/<[a-z][^>]*>/gi) ?? [];
+    const policyIndex = headTags.findIndex(tag => /^<meta\b/i.test(tag)
+        && attribute(tag, 'http-equiv')?.toLowerCase() === 'content-security-policy');
+    const policy = attribute(headTags[policyIndex] ?? '', 'content') ?? '';
+    const directives = policy.split(';').map(value => value.trim().replace(/\s+/g, ' ')).filter(Boolean).sort();
+    requireCheck(isDeepStrictEqual(directives, requiredPolicy), file + ': missing or changed content security policy');
+    requireCheck(!headTags.slice(0, policyIndex).some(tag => /^<(?:script|link|style)\b/i.test(tag)),
+        file + ': content security policy must precede page resources');
 
     if (file !== 'homelab.html') {
         requireCheck(/<main\b/i.test(html), file + ': missing main landmark');
@@ -62,7 +80,9 @@ const home = read('index.html');
 requireCheck(/<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']+["']/i.test(home), 'index.html: missing meta description');
 requireCheck(/<meta\b[^>]*property=["']og:image["']/i.test(home), 'index.html: missing social image metadata');
 requireCheck(/<link\b[^>]*rel=["']icon["']/i.test(home), 'index.html: missing favicon');
-requireCheck(home.includes('href="' + origin + '/"'), 'index.html: missing canonical URL');
+const homeLinks = home.match(/<link\b[^>]*>/gi) ?? [];
+requireCheck(homeLinks.some(tag => attribute(tag, 'rel') === 'canonical' && attribute(tag, 'href') === origin + '/'),
+    'index.html: missing canonical URL');
 
 const notFound = read('404.html');
 requireCheck(/<meta\b[^>]*name=["']robots["'][^>]*content=["']noindex/i.test(notFound), '404.html: missing noindex');
