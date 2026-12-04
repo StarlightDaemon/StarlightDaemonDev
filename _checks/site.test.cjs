@@ -34,13 +34,22 @@ for (const page of pages) {
         }
     });
     test(`${page}: stylesheet integrity matches the actual bytes`, () => {
-        for (const match of html.matchAll(/<link\b[^>]*>/g)) {
-            const integrity = match[0].match(/integrity="sha384-([^"]+)"/);
-            if (!integrity) continue;
-            const href = match[0].match(/href="([^"]+)"/)[1];
-            const hash = createHash('sha384').update(readFileSync(localFile(href, file))).digest('base64');
-            assert.equal(hash, integrity[1], `${page}: stale integrity hash for ${href}`);
+        const fonts = join(root, 'css', 'fonts.css');
+        let fontLinks = 0;
+        for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
+            const attributes = Object.fromEntries(Array.from(
+                tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g),
+                match => [match[1].toLowerCase(), match[2] ?? match[3]],
+            ));
+            if (!attributes.rel?.toLowerCase().split(/\s+/).includes('stylesheet')) continue;
+            const target = localFile(attributes.href, file);
+            if (target === fonts) fontLinks++;
+            if (target !== fonts && !attributes.integrity) continue;
+            assertExactFile(target);
+            const hash = createHash('sha384').update(readFileSync(target)).digest('base64');
+            assert.equal(attributes.integrity, `sha384-${hash}`, `${page}: missing or stale integrity for ${attributes.href}`);
         }
+        if (page !== 'homelab.html') assert.ok(fontLinks, `${page}: missing font stylesheet`);
     });
 }
 
