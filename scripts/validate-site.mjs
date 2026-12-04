@@ -42,7 +42,8 @@ for (const file of ['index.html', '404.html', 'homelab.html']) {
     requireCheck(/<title>[^<]+<\/title>/i.test(html), file + ': missing page title');
 
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
-    const headTags = head.replace(/<!--[\s\S]*?-->/g, '').match(/<[a-z][^>]*>/gi) ?? [];
+    const tokens = head.match(/<!--[\s\S]*?(?:-->|$)|<[a-z][^>]*>/gi) ?? [];
+    const headTags = tokens.filter(token => !token.startsWith('<!--'));
     const policyIndex = headTags.findIndex(tag => /^<meta\b/i.test(tag)
         && attribute(tag, 'http-equiv')?.toLowerCase() === 'content-security-policy');
     const policy = attribute(headTags[policyIndex] ?? '', 'content') ?? '';
