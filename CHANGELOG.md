@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Archived Projects" section with an Archived status badge (`.status-archived`).
 
 ### Changed
+- Pinned the two CI actions to reviewed release commits and strengthened checks for page security policy, font integrity and the canonical homepage link.
+- Updated local development and project reference instructions.
+- Limited automatic header animations to four seconds and made the settings button appear when its controls are ready.
 - Moved the retired CTRL, Hardlink Organizer and Hide RDP Connection Bar cards from Open Source Projects to Archived Projects.
 - Bumped the stylesheet cache-busting query to `v=1.0.11` and refreshed the sitemap `lastmod`.
 - Refreshed the sitemap `lastmod` again for the Interlude card.

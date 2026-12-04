@@ -24,7 +24,7 @@ Typical uses:
 Some older concept experiments referenced in past documentation are no longer present in this working tree. If you need to recover prior concept assets, inspect git history, for example:
 
 ```bash
-git show HEAD~2:css/scanline-classic.css
+git show 1fff3d8:css/scanline-classic.css
 ```
 
 Keep this directory documentation-only until new concept files are intentionally added.

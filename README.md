@@ -16,7 +16,9 @@ This repository is the main development source for the live site. It contains th
 ## 🏗️ Repository Layout
 
 ### Production / Live Files
-The active static site footprint published to the root domain.
+
+GitHub Pages serves these files at `www.starlightdaemon.dev`.
+
 - `index.html` — Core page route
 - `404.html` — Branded recovery page for unknown routes
 - `homelab.html` — Meta-redirect to homelab.starlightdaemon.dev
@@ -24,6 +26,7 @@ The active static site footprint published to the root domain.
 - `css/` & `js/` — Modular feature code and theme handling
 - `assets/` — Media and graphical resources
 - `CNAME` — Custom domain configuration
+- `robots.txt` & `sitemap.xml` — Crawler guidance and public page inventory
 
 ### Support / Development
 Tooling and documentation for local engineering.
@@ -35,14 +38,8 @@ Tooling and documentation for local engineering.
 - `.github/workflows/verify-site.yml` — Runs both check suites on every push and pull request to `main`
 
 ### Retained Non-Production Areas
-Historical contexts, staging environments, and ongoing ideas kept for reference.
-- `tests/` — Ignored local HTML experiments; automated regression checks live in `_checks/`
-- `afterglows_staging/` — Draft concepts and layout iterations retained for reference only; not the live Afterglows site
-- `concepts/` & `ideas/` — Tracked architectural thoughts and documentation
 
-*(These folders are intentionally non-production. They are retained as reference material and should not be treated as the canonical live site implementation.)*
-
-External project sites such as `Afterglows` may have their own standalone repositories and custom domains. This repository only links to those sites unless their files are explicitly present in the production root.
+The tracked `concepts/` and `ideas/` directories contain planning notes. The project workspace keeps local HTML experiments in `testing/tests/` and Afterglows prototypes in `research/afterglows-staging/`, both outside this repository. Afterglows and the homelab site are maintained in separate repositories and linked from the portfolio.
 
 ## 💻 Local Development
 
@@ -75,7 +72,7 @@ root (`python3` on macOS/Linux). Python's server does not emulate Jekyll or cust
 
 ### Verification
 
-With **Node.js 18 or newer**, run the dependency-free checks:
+With **Node.js 24** (the version used by CI), run the dependency-free checks:
 
 ```text
 node scripts/validate-site.mjs
@@ -149,6 +146,7 @@ Status styles currently in use include:
 - `status-active`
 - `status-beta`
 - `status-library`
+- `status-archived`
 
 ## 🚀 Deployment Notes
 

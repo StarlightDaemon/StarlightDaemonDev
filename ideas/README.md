@@ -21,6 +21,6 @@ Typical uses:
 ## Workflow
 
 1. Create idea files here only when needed
-2. Test locally with `./start-dev-server.sh`
+2. From the repository root, test locally with `bash ./start-dev-server.sh` or the PowerShell preview helper
 3. Promote successful work into the production root deliberately
 4. Update this README if the directory gains real tracked content
