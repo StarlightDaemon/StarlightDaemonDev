@@ -8,16 +8,18 @@ const source = readFileSync(join(__dirname, '../js/theme-toggle.js'), 'utf8');
 
 // Minimal DOM boundary for exercising the real controller's error paths.
 // Layout, keyboard navigation, and rendering are checked in the browser.
-function element(attributes = {}) {
+function element(attributes = {}, children = []) {
     const listeners = {};
     const classes = new Set();
     return {
+        hidden: false,
         dataset: { theme: attributes['data-theme'] },
         getAttribute: name => attributes[name] ?? null,
         setAttribute: (name, value) => { attributes[name] = String(value); },
         addEventListener: (name, handler) => { listeners[name] = handler; },
         dispatch(name, event = {}) { listeners[name]?.call(this, event); },
-        contains(target) { return target === this; },
+        // Like Node.contains: true for the element itself or any descendant.
+        contains(target) { return target === this || children.some(child => child.contains(target)); },
         focus() { this.focused = true; },
         classList: {
             add: name => classes.add(name),
@@ -33,16 +35,20 @@ function element(attributes = {}) {
 }
 
 function setup({ saved = {}, denyRead = false, denyWrite = false, missingPanel = false } = {}) {
-    const trigger = element();
-    const panel = element();
+    const trigger = Object.assign(element(), { hidden: true });
     const themes = ['p1-matrix', 'p3-amber'].map(value => element({ 'data-theme': value }));
     const fonts = ['ibm', 'vt323'].map(value => element({ 'data-font': value }));
+    const panel = element({}, [...themes, ...fonts]);
+    // Answer only the exact ids and selectors index.html provides, so a renamed
+    // hook in the controller finds nothing, as it would in the browser.
+    const elements = { toggleTheme: trigger, themePanel: missingPanel ? null : panel };
+    const lists = { '.theme-option': themes, '.font-options .theme-btn': fonts };
     const values = new Map(Object.entries(saved));
     const document = Object.assign(element(), {
         body: element(),
         documentElement: element(),
-        getElementById: id => id === 'toggleTheme' ? trigger : missingPanel ? null : panel,
-        querySelectorAll: selector => selector === '.theme-option' ? themes : fonts,
+        getElementById: id => elements[id] ?? null,
+        querySelectorAll: selector => lists[selector] ?? [],
     });
     runInNewContext(source, {
         document,
@@ -126,6 +132,38 @@ test('outside click closes settings', () => {
     assert.equal(state.trigger.getAttribute('aria-expanded'), 'false');
 });
 
-test('loading the controller without its panel is harmless', () => {
-    assert.doesNotThrow(() => setup({ missingPanel: true }));
+test('settings button is revealed once the controller is ready', () => {
+    assert.equal(setup().trigger.hidden, false);
+});
+
+test('loading the controller without its panel is harmless and keeps the button hidden', () => {
+    let state;
+    assert.doesNotThrow(() => { state = setup({ missingPanel: true }); });
+    assert.equal(state.trigger.hidden, true);
+});
+
+test('settings toggle closes on a second click and resets its expanded state', () => {
+    const state = setup();
+    state.trigger.dispatch('click', { stopPropagation() {} });
+    state.trigger.dispatch('click', { stopPropagation() {} });
+    assert.equal(state.panel.classList.contains('active'), false);
+    assert.equal(state.trigger.getAttribute('aria-expanded'), 'false');
+});
+
+test('choosing an option inside the settings keeps them open', () => {
+    const state = setup();
+    state.trigger.dispatch('click', { stopPropagation() {} });
+    for (const option of [state.themes[1], state.fonts[1]]) {
+        option.dispatch('click');
+        state.document.dispatch('click', { target: option }); // the click bubbles to the document
+        assert.equal(state.panel.classList.contains('active'), true);
+        assert.equal(state.trigger.getAttribute('aria-expanded'), 'true');
+    }
+});
+
+test('Escape leaves focus alone while settings are closed', () => {
+    const state = setup();
+    state.document.dispatch('keydown', { key: 'Escape' });
+    assert.equal(state.trigger.focused, undefined);
+    assert.equal(state.trigger.getAttribute('aria-expanded'), null);
 });

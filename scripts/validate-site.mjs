@@ -38,7 +38,8 @@ const requiredPolicy = [
 
 for (const file of ['index.html', '404.html', 'homelab.html']) {
     const html = read(file);
-    requireCheck(/<html\b[^>]*\blang=["']en["']/i.test(html), file + ': missing document language');
+    // Read the attribute itself so xml:lang or data-lang can't stand in for lang.
+    requireCheck(attribute(html.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang') === 'en', file + ': missing document language');
     requireCheck(/<title>[^<]+<\/title>/i.test(html), file + ': missing page title');
 
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
@@ -55,6 +56,7 @@ for (const file of ['index.html', '404.html', 'homelab.html']) {
     if (file !== 'homelab.html') {
         requireCheck(/<main\b/i.test(html), file + ': missing main landmark');
         requireCheck(/<a\b[^>]*href=["']#main-content["']/i.test(html), file + ': missing skip link');
+        requireCheck(/<[a-z][^>]*\sid=["']main-content["']/i.test(html), file + ': skip link target #main-content not found');
     }
 
     for (const img of html.match(/<img\b[^>]*>/gi) ?? []) {

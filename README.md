@@ -79,8 +79,10 @@ node scripts/validate-site.mjs
 node --test "_checks/*.test.cjs"
 ```
 
-These cover preference-storage failures, selection state, settings dismissal,
-local resource paths (including filename case), and stylesheet integrity hashes.
+These cover the page security policy, the canonical link, preference-storage
+failures, selection state, settings dismissal and reveal, the page hooks the
+scripts rely on, the footer year script, local resource paths (including
+filename case), and stylesheet integrity hashes.
 For visual changes, also check all fonts on a narrow phone, a short landscape
 viewport, and desktop; verify keyboard focus, Escape dismissal, and reduced motion.
 
