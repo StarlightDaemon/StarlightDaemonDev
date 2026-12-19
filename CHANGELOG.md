@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bumped the stylesheet cache-busting query (now `v=1.0.14`) and the display settings files (`v=1.0.3`), and refreshed the sitemap `lastmod` for the card changes.
 - Regression checks now cover the page hooks the scripts depend on (settings ids, script tags, theme and font names, footer), the footer year script, the settings button reveal, in-panel clicks, a second toggle click, Escape while closed, the skip-link target and the `lang` attribute itself.
 
+### Removed
+- Retired the PowerShell preview helper and Windows testing requirement. Local development now targets Linux only.
+
 ### Fixed
 - Skip links and section URLs now leave room above headings for the sticky header.
 - Project tags and links kept their normal size on short screens; they had shrunk with the window height because the cards don't measure height.

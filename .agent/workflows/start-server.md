@@ -8,8 +8,8 @@ This workflow starts a local web server for testing your portfolio before pushin
 
 ## Steps
 
-1. Open a terminal at the repository root with Python 3 available on PATH.
-2. Run `.\start-dev-server.ps1` in PowerShell, or `bash ./start-dev-server.sh` in Bash.
+1. Open a Linux terminal at the repository root with Python 3.7 or newer on PATH.
+2. Run `bash ./start-dev-server.sh`.
 3. Open `http://127.0.0.1:8080` in your browser.
 
 The server binds to localhost and serves unchanged files, preserving the site's
