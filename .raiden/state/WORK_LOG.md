@@ -2,9 +2,12 @@
 
 ## 2026-12-19
 
+- [PR #5](https://github.com/StarlightDaemon/StarlightDaemonDev/pull/5) merged into main at `521ded8` after [PR verification](https://github.com/StarlightDaemon/StarlightDaemonDev/actions/runs/50525578303). The merge tree matched `c5ae1f4`. [Main verification](https://github.com/StarlightDaemon/StarlightDaemonDev/actions/runs/50526140421), [code analysis](https://github.com/StarlightDaemon/StarlightDaemonDev/actions/runs/50526137983) and [Pages build and deployment](https://github.com/StarlightDaemon/StarlightDaemonDev/actions/runs/50526136967) all succeeded.
+- After deployment, 12 HTTPS responses from www.starlightdaemon.dev returned 200 and matched the merged files byte for byte. Checked the homepage, 404.html, homelab.html, all three linked stylesheets (including styles.css?v=1.0.14), both scripts, the WebP logo, social preview, robots.txt and sitemap.xml. A nested missing URL, /README.md and /scripts/validate-site.mjs each returned 404 with the exact custom error page.
+
 - Reviewed main at 054af1f. The validator and 17 cases passed. Integrated the December 9 work through e726a83 and added seven validator tests. The combined Node 24 run passed all 33 cases and the static validator.
 - Headless Chrome with reduced motion reproduced the first heading 51px behind the header at 1200px with IBM. After the change, the skip link and three section fragments cleared the header by at least 27px across all four font settings at widths 320, 390, 768, 900, 901, 1200, 1920 and 2560px. The 768px case used a 375px height.
-- Bash syntax and missing, incompatible and fallback interpreter cases passed. Started the Linux helper outside the repository and confirmed byte-identical HTTP 200 responses for index.html, 404.html and styles.css on loopback. Windows remains open under OL-007. No live verification or deployment.
+- Bash syntax and missing, incompatible and fallback interpreter cases passed. Started the Linux helper outside the repository and confirmed byte-identical HTTP 200 responses for index.html, 404.html and styles.css on loopback. Windows remains open under OL-007.
 
 ## 2026-12-09 — Audit fixes: CSS and check gaps
 
