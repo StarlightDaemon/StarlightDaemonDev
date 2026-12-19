@@ -429,6 +429,20 @@ img {
 /* ===========================
    Main Content Area
    =========================== */
+/* Leave room for the sticky header when following the skip link or a section URL.
+   The stacked header on narrow screens also needs room for a wrapped tagline. */
+#main-content,
+main section[id] {
+    scroll-margin-top: 12rem;
+}
+
+@media (max-width: 900px) {
+    #main-content,
+    main section[id] {
+        scroll-margin-top: 14rem;
+    }
+}
+
 .main-content {
     padding-top: var(--space-3xl);
 }

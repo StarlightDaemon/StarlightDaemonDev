@@ -47,7 +47,7 @@ The site is a root-published static environment with no framework, package manag
 
 ### Prerequisites
 
-Previewing requires **Python 3** on your PATH. No npm packages are needed.
+Previewing requires **Python 3.7 or newer** on your PATH for the server’s directory option. No npm packages are needed.
 
 From the repository root, start the server on Windows:
 
@@ -82,14 +82,17 @@ node --test "_checks/*.test.cjs"
 These cover the page security policy, the canonical link, preference-storage
 failures, selection state, settings dismissal and reveal, the page hooks the
 scripts rely on, the footer year script, local resource paths (including
-filename case), and stylesheet integrity hashes.
+filename case), and stylesheet integrity hashes. The validator also checks the
+homelab redirect, nested 404 URLs, social previews and the literal exclusion
+list in `_config.yml`. Its image candidate checks assume ordinary file URLs
+without embedded commas. The CLI tests use temporary copies of site files.
 For visual changes, also check all fonts on a narrow phone, a short landscape
 viewport, and desktop; verify keyboard focus, Escape dismissal, and reduced motion.
 
 ## ✨ Current Site Features
 
 - Responsive static portfolio published from the repository root
-- Multi-section homepage covering projects, libraries, and skills
+- Multi-section homepage covering projects, libraries, and archived projects
 - Theme and font controls implemented through shared CSS/JS modules
 - GitHub Pages deployment with a custom domain via `CNAME`
 

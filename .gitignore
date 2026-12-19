@@ -31,6 +31,13 @@ node_modules/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.keystore
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
 
 # Local tooling scratch
 .codex
@@ -42,7 +49,7 @@ audit-reports/
 
 # Internal documentation — not for public deploy
 REMEDIATION_REPORT.md
-*AUDIT*.md
+/*AUDIT*.md
 CSS_COVERAGE_REPORT.md
 
 # Unfinished prototypes (no longer deployed)

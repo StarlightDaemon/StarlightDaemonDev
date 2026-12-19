@@ -26,11 +26,15 @@ function assertExactFile(file) {
 
 for (const page of pages) {
     const file = join(root, page);
-    const html = readFileSync(file, 'utf8');
+    const html = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
     test(`${page}: local assets and links resolve with exact filename case`, () => {
-        for (const match of html.matchAll(/\b(?:src|href|srcset)="([^"]+)"/g)) {
-            const target = localFile(match[1], file);
-            if (target) assertExactFile(target === root ? join(root, 'index.html') : target);
+        for (const [, name, , value] of html.matchAll(/\s(src|href|srcset)\s*=\s*(["'])(.*?)\2/gi)) {
+            const references = name.toLowerCase() === 'srcset'
+                ? value.split(',').map(item => item.trim().split(/\s+/)[0]) : [value];
+            for (const reference of references) {
+                const target = localFile(reference, file);
+                if (target) assertExactFile(target === root ? join(root, 'index.html') : target);
+            }
         }
     });
     test(`${page}: stylesheet integrity matches the actual bytes`, () => {
