@@ -15,7 +15,7 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 
 ## Confirmed Current State
 
-- Live site is published from the repository root via GitHub Pages (CNAME configured).
+- GitHub Pages publishes the repository root. [PR #5](https://github.com/StarlightDaemon/StarlightDaemonDev/pull/5) shipped at `521ded8`. See [deployment and live checks](WORK_LOG.md#2026-12-19).
 - Domain routing: `www` is DNS-only to GitHub Pages. The apex is proxied by Cloudflare, where Always Use HTTPS upgrades HTTP and a redirect rule sends HTTPS apex requests to `www`, preserving path and query (verified 2026-11-10).
 - Core pages: `index.html` (portfolio), `404.html` (recovery), and `homelab.html` (immediate redirect to homelab.starlightdaemon.dev).
 - V5.4 header layout active (left-aligned, IBM Plex Mono default font, green accent border).
@@ -40,7 +40,7 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 
 ## Not Yet Done
 
-- Local checks and preview verification are recorded in the [work log](WORK_LOG.md#2026-12-19). See [OL-007](OPEN_LOOPS.md#active) for Windows preview verification. Publication requires owner approval.
+- Windows preview verification remains open under [OL-007](OPEN_LOOPS.md#active).
 
 ## Known Constraints
 
