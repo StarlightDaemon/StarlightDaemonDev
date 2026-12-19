@@ -12,7 +12,6 @@ archive/
 
 # System Files
 .DS_Store
-Thumbs.db
 *.log
 
 # Editor/Agent

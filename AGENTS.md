@@ -4,11 +4,11 @@ The source of the live portfolio site https://www.starlightdaemon.dev/: plain st
 
 ## Run and test
 
-No install step. Node.js 24 for the checks; Python 3 for the preview.
+Development and verification target Linux only. Use Node.js 24 for checks and Bash with Python 3.7 or newer for preview. No package installation step.
 
 - Static checks: `node scripts/validate-site.mjs`
 - Regression tests: `node --test "_checks/*.test.cjs"`
-- Preview: `./start-dev-server.ps1` (Windows) or `bash ./start-dev-server.sh`, or `python -m http.server 8080 --bind 127.0.0.1` from the repo root. The preview doesn't emulate Jekyll or the custom 404 routing.
+- Preview: `bash ./start-dev-server.sh` from the repository root. The preview doesn't emulate Jekyll or the custom 404 routing.
 
 CI (`.github/workflows/verify-site.yml`) runs both check suites on Linux for every push and pull request to `main`. It reports but doesn't block deployment, and it can't deploy anything itself.
 

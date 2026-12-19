@@ -32,9 +32,9 @@ GitHub Pages serves these files at `www.starlightdaemon.dev`.
 Tooling and documentation for local engineering.
 - `README.md` & `CHANGELOG.md` — Core project context
 - `.agent/` — Automation and workflow definitions
-- `start-dev-server.sh` & `start-dev-server.ps1` — Local preview helpers
+- `start-dev-server.sh` — Linux preview helper
 - `_checks/` — Automated regression checks (excluded from Pages by Jekyll's underscore-directory convention)
-- `_config.yml` — Keeps repository docs and tooling (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `concepts/`, `ideas/`, `scripts/`, preview helpers) out of the published site
+- `_config.yml` — Keeps repository docs and tooling (`README.md`, `AGENTS.md`, `CHANGELOG.md`, `concepts/`, `ideas/`, `scripts/`, `start-dev-server.sh`) out of the published site
 - `.github/workflows/verify-site.yml` — Runs both check suites on every push and pull request to `main`
 
 ### Retained Non-Production Areas
@@ -47,28 +47,19 @@ The site is a root-published static environment with no framework, package manag
 
 ### Prerequisites
 
-Previewing requires **Python 3.7 or newer** on your PATH for the server’s directory option. No npm packages are needed.
+Local development and verification target Linux. The preview requires Bash and
+Python 3.7 or newer on PATH. No npm packages are needed.
 
-From the repository root, start the server on Windows:
-
-```powershell
-.\start-dev-server.ps1
-```
-
-Or on macOS/Linux:
+From the repository root, run
 
 ```bash
 bash ./start-dev-server.sh
 ```
 
 Open `http://127.0.0.1:8080` and refresh after edits. Stop with `Ctrl+C`.
-Both helpers serve this repository regardless of the terminal's current directory
-and bind only to localhost. They serve unchanged files: automatic-reload injection
-would conflict with the production Content Security Policy.
-
-You can also run `python -m http.server 8080 --bind 127.0.0.1` from the repository
-root (`python3` on macOS/Linux). Python's server does not emulate Jekyll or custom
-404 routing; open `/404.html` to preview that page directly.
+The helper binds to loopback and serves the repository unchanged, preserving
+the production Content Security Policy. It does not emulate Jekyll or custom
+404 routing. Open `/404.html` to preview the error page directly.
 
 ### Verification
 
@@ -111,7 +102,7 @@ For routine site updates:
 1. Edit the content directly in `index.html`
 2. Adjust layout or visual treatment in `styles.css` or `css/theme-toggle.css`
 3. Update behavior in `script.js` or `js/theme-toggle.js`
-4. Preview with the platform-appropriate helper above and run the relevant checks
+4. Preview with `bash ./start-dev-server.sh` and run the relevant checks
 
 When changing cached CSS or JavaScript, update its query version in the HTML
 references. If `css/fonts.css` changes, regenerate its SHA-384 integrity value in

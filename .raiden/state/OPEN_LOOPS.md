@@ -4,9 +4,11 @@
 
 ## Active
 
-- OL-007 · open · Windows maintainer. Run [the preview helper](../../start-dev-server.ps1) with launcher-only and direct Python installations and with neither available. Verify loopback serving and the missing-interpreter message. [Linux verification](WORK_LOG.md#2026-12-19) does not cover PowerShell.
+No active items.
 
 ## Closed
+
+- OL-007 · closed 2026-12-19 · Windows preview verification retired under [D-004](DECISIONS.md#d-004). The helper was removed and no Windows test is required.
 
 OL-003 through OL-006 shipped in [PR #5](WORK_LOG.md#2026-12-19).
 

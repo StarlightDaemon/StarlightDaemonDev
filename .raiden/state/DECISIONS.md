@@ -20,3 +20,10 @@
 - Status: Active
 - Decision: root AGENTS.md bridge is now git-tracked for fleet consistency.
 - Rationale: the prior gitignore rationale ("not for public deploy") conflated git tracking with site deployment — GitHub Pages can publish repository Markdown. The exclude list in `_config.yml` keeps AGENTS.md out of the site.
+
+## D-004
+
+- Date: 2026-12-19
+- Status: Active
+- Decision: Maintain the portfolio development and verification tools for Linux only. Use the Bash preview helper.
+- Rationale: The development workspace has permanently moved to Linux. This decision does not limit the platforms visitors can use to view the site.

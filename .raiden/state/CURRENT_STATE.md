@@ -29,7 +29,7 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 - Logo converted to WebP with PNG fallback, explicit dimensions set (commit `78d4b0b`).
 - Local prototypes and experiments live outside the repository. Their legacy directory names remain ignored. `_checks/` holds regression checks and uses Jekyll's underscore-directory exclusion. `_config.yml` excludes repository docs and tooling from the published site (live 404s confirmed 2026-11-10). CI (`verify-site.yml`) runs `scripts/validate-site.mjs` and `_checks/` on pushes and pull requests to `main`.
 - The `protect-main` repository ruleset applies only to `main` and blocks force-push and deletion for everyone, with no bypass actors (owner and agent tokens included). Normal pushes are allowed. There are no required status checks: CI reports on every push but does not block deployment. An intentional history rewrite requires temporarily disabling the ruleset.
-- Preview and verification commands are documented in `README.md`; the preview serves unchanged files on localhost through Python without reload-code injection.
+- Development and verification target Linux only ([D-004](DECISIONS.md#d-004)). Commands are documented in `README.md`; the preview serves unchanged files on localhost through Python without reload-code injection.
 - `.gitattributes` present for consistent line endings (commit `cdca54d`).
 - Project-site ownership boundaries are recorded in D-001 and D-002.
 - Historical audit and cleanup context is recorded in `WORK_LOG.md`; migration follow-up is recorded in OL-002.
@@ -37,10 +37,6 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 ## In Progress
 
 - The latest tag is `v1.1.0` (2026-11-10). The Interlude project card is on `main` as of `8636b3e`. See the changelog for subsequent untagged changes.
-
-## Not Yet Done
-
-- Windows preview verification remains open under [OL-007](OPEN_LOOPS.md#active).
 
 ## Known Constraints
 
