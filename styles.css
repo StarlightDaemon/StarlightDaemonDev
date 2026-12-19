@@ -193,29 +193,31 @@ body[data-theme="ibm-blue"] {
 }
 
 html {
+    /* Multiplier for fonts that need a larger root size (VT323 sets 1.4) */
+    --font-scale: 1;
     scroll-behavior: smooth;
-    font-size: 14px;
+    font-size: calc(14px * var(--font-scale));
     /* Base: Mobile-first sizing */
 }
 
 /* Tablet: Slightly larger */
 @media (min-width: 768px) {
     html {
-        font-size: 15px;
+        font-size: calc(15px * var(--font-scale));
     }
 }
 
 /* Desktop: Standard size */
 @media (min-width: 1200px) {
     html {
-        font-size: 16px;
+        font-size: calc(16px * var(--font-scale));
     }
 }
 
 /* Large Desktop: More comfortable */
 @media (min-width: 1600px) {
     html {
-        font-size: 17px;
+        font-size: calc(17px * var(--font-scale));
     }
 }
 
@@ -427,6 +429,20 @@ img {
 /* ===========================
    Main Content Area
    =========================== */
+/* Leave room for the sticky header when following the skip link or a section URL.
+   The stacked header on narrow screens also needs room for a wrapped tagline. */
+#main-content,
+main section[id] {
+    scroll-margin-top: 12rem;
+}
+
+@media (max-width: 900px) {
+    #main-content,
+    main section[id] {
+        scroll-margin-top: 14rem;
+    }
+}
+
 .main-content {
     padding-top: var(--space-3xl);
 }
@@ -625,7 +641,7 @@ section h2::after {
 }
 
 .tech-tag {
-    font-size: clamp(0.7rem, 2.5cqh, 0.85rem);
+    font-size: 0.85rem;
     font-family: var(--font-mono);
     padding: var(--space-xs) 0.175rem;
     background: var(--bg-tertiary);
@@ -649,7 +665,7 @@ section h2::after {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
-    font-size: clamp(0.8rem, 3cqh, 1rem);
+    font-size: 1rem;
     color: var(--text-secondary);
     transition: all var(--transition-fast);
     font-family: var(--font-mono);
@@ -885,8 +901,13 @@ section h2::after {
 
     /* Larger base font size for 2K */
     html {
-        font-size: 20px;
-        /* Up from 18px default */
+        font-size: calc(20px * var(--font-scale));
+        /* Up from 17px below 1700px */
+    }
+
+    /* VT323 at 1.4x would crowd the four-column grid; hold the desktop size */
+    html[data-font="vt323"] {
+        font-size: 22.4px;
     }
 
     /* Wider layout for larger screens */
@@ -907,7 +928,7 @@ section h2::after {
 
     /* Optimal font size for 4K */
     html {
-        font-size: 18px;
+        font-size: calc(18px * var(--font-scale));
         /* Reduced from 20px for better text fit */
     }
 
@@ -988,18 +1009,18 @@ section {
 }
 
 section:nth-child(2) {
-    animation: slideInLeft 0.7s ease-out;
-    animation-delay: 0.1s;
+    /* backwards: stay hidden during the delay instead of flashing visible */
+    animation: slideInLeft 0.7s ease-out 0.1s backwards;
 }
 
 section:nth-child(3) {
-    animation: slideInLeft 0.7s ease-out;
-    animation-delay: 0.2s;
+    /* backwards: stay hidden during the delay instead of flashing visible */
+    animation: slideInLeft 0.7s ease-out 0.2s backwards;
 }
 
 section:nth-child(4) {
-    animation: slideInLeft 0.7s ease-out;
-    animation-delay: 0.3s;
+    /* backwards: stay hidden during the delay instead of flashing visible */
+    animation: slideInLeft 0.7s ease-out 0.3s backwards;
 }
 
 /* Font Families via Data Attribute */
@@ -1011,7 +1032,8 @@ section:nth-child(4) {
 [data-font="vt323"] {
     --font-display: 'VT323', monospace;
     --font-mono: 'VT323', monospace;
-    font-size: 1.4em;
+    /* Scales every responsive root size in proportion (see html rules) */
+    --font-scale: 1.4;
 }
 
 /* VT323 is small, boost significantly */

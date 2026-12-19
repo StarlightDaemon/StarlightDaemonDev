@@ -19,7 +19,8 @@ function read(relativePath) {
         errors.push('Missing file: ' + relativePath);
         return '';
     }
-    return fs.readFileSync(fullPath, 'utf8');
+    const text = fs.readFileSync(fullPath, 'utf8');
+    return relativePath.endsWith('.html') ? text.replace(/<!--[\s\S]*?(?:-->|$)/g, '') : text;
 }
 
 function attribute(tag, name) {
@@ -27,6 +28,45 @@ function attribute(tag, name) {
         if (match[1].toLowerCase() === name) return match[2] ?? match[3];
     }
     return null;
+}
+
+// This site's _config.yml uses a flat list of literal paths under exclude.
+const exclusions = read('_config.yml').match(/^exclude:\s*\n((?:[ \t]+- .+\r?\n?)+)/m)?.[1];
+requireCheck(exclusions, '_config.yml: expected a Pages exclude list');
+const excluded = (exclusions ?? '').trim().split(/\r?\n/).filter(Boolean)
+    .map(line => line.trim().slice(2).replace(/\/$/, ''));
+
+function checkReference(file, value) {
+    if (!value || value.startsWith('#')) return;
+    if (file === '404.html' && !/^(?:\/|https?:\/\/|mailto:|tel:|data:)/i.test(value)) {
+        errors.push(file + ': use a root-relative URL for nested error pages: ' + value);
+        return;
+    }
+    let local;
+    try {
+        if (/(?:^|\/)\.\.(?:\/|$)/.test(decodeURIComponent(value.split(/[?#]/, 1)[0]))) {
+            errors.push(file + ': reference escapes site root: ' + value);
+            return;
+        }
+        const url = new URL(value, origin);
+        if (url.origin !== origin) return;
+        local = decodeURIComponent(url.pathname.slice(1)) || 'index.html';
+    } catch {
+        errors.push(file + ': invalid URL ' + value);
+        return;
+    }
+    if (local.split('/').some(part => /^[._]/.test(part)) || /[\\:\0]/.test(local)
+        || excluded.some(entry => local === entry || local.startsWith(entry + '/'))) {
+        errors.push(file + ': path excluded from Pages: ' + value);
+        return;
+    }
+    const target = path.resolve(root, local);
+    const relative = path.relative(root, target);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
+        errors.push(file + ': reference escapes site root: ' + value);
+        return;
+    }
+    requireCheck(fs.statSync(target, { throwIfNoEntry: false })?.isFile(), file + ': missing local asset ' + value);
 }
 
 // Keep the existing security policy explicit so edits to any production page
@@ -38,12 +78,29 @@ const requiredPolicy = [
 
 for (const file of ['index.html', '404.html', 'homelab.html']) {
     const html = read(file);
-    requireCheck(/<html\b[^>]*\blang=["']en["']/i.test(html), file + ': missing document language');
-    requireCheck(/<title>[^<]+<\/title>/i.test(html), file + ': missing page title');
+    // Read the attribute itself so xml:lang or data-lang can't stand in for lang.
+    requireCheck(attribute(html.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang') === 'en', file + ': missing document language');
+    requireCheck(html.match(/<title>([^<]*)<\/title>/i)?.[1].trim(), file + ': missing page title');
 
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? '';
-    const tokens = head.match(/<!--[\s\S]*?(?:-->|$)|<[a-z][^>]*>/gi) ?? [];
-    const headTags = tokens.filter(token => !token.startsWith('<!--'));
+    const headTags = head.match(/<[a-z][^>]*>/gi) ?? [];
+    const metas = headTags.filter(tag => /^<meta\b/i.test(tag));
+    const refresh = metas.filter(tag => attribute(tag, 'http-equiv')?.toLowerCase() === 'refresh');
+    if (file === 'homelab.html') {
+        const destination = 'https://homelab.starlightdaemon.dev/';
+        requireCheck(refresh.length === 1 && attribute(refresh[0], 'content') === '0; url=' + destination,
+            file + ': unexpected redirect target');
+        requireCheck(headTags.some(tag => /^<link\b/i.test(tag) && attribute(tag, 'rel') === 'canonical'
+            && attribute(tag, 'href') === destination), file + ': incorrect redirect canonical');
+        requireCheck((html.match(/<a\b[^>]*>/gi) ?? []).some(tag => attribute(tag, 'href') === destination),
+            file + ': missing manual redirect link');
+    } else {
+        requireCheck(!refresh.length, file + ': unexpected refresh');
+    }
+    if (file !== 'index.html') {
+        requireCheck(metas.some(tag => attribute(tag, 'name') === 'robots'
+            && /(?:^|[\s,])noindex(?:$|[\s,])/i.test(attribute(tag, 'content'))), file + ': missing noindex');
+    }
     const policyIndex = headTags.findIndex(tag => /^<meta\b/i.test(tag)
         && attribute(tag, 'http-equiv')?.toLowerCase() === 'content-security-policy');
     const policy = attribute(headTags[policyIndex] ?? '', 'content') ?? '';
@@ -55,6 +112,7 @@ for (const file of ['index.html', '404.html', 'homelab.html']) {
     if (file !== 'homelab.html') {
         requireCheck(/<main\b/i.test(html), file + ': missing main landmark');
         requireCheck(/<a\b[^>]*href=["']#main-content["']/i.test(html), file + ': missing skip link');
+        requireCheck(/<[a-z][^>]*\sid=["']main-content["']/i.test(html), file + ': skip link target #main-content not found');
     }
 
     for (const img of html.match(/<img\b[^>]*>/gi) ?? []) {
@@ -64,29 +122,33 @@ for (const file of ['index.html', '404.html', 'homelab.html']) {
     // Check locally referenced assets without following external links.
     for (const tag of html.match(/<(?:a|img|link|script|source)\b[^>]*>/gi) ?? []) {
         for (const name of ['href', 'src']) {
-            const value = attribute(tag, name);
-            if (!value || value.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value)) continue;
-            const clean = value.split(/[?#]/, 1)[0];
-            if (!clean) continue;
-            const target = path.resolve(root, clean.startsWith('/') ? clean.slice(1) : clean);
-            const relative = path.relative(root, target);
-            const safe = !relative.startsWith('..') && !path.isAbsolute(relative);
-            requireCheck(safe, file + ': reference escapes site root: ' + value);
-            if (safe) requireCheck(fs.existsSync(target), file + ': missing local asset ' + value);
+            checkReference(file, attribute(tag, name));
+        }
+        // The portfolio uses comma-separated file URLs with optional width or density descriptors.
+        const srcset = attribute(tag, 'srcset');
+        if (srcset) {
+            for (const candidate of srcset.split(',')) checkReference(file, candidate.trim().split(/\s+/)[0]);
         }
     }
 }
 
 const home = read('index.html');
-requireCheck(/<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']+["']/i.test(home), 'index.html: missing meta description');
-requireCheck(/<meta\b[^>]*property=["']og:image["']/i.test(home), 'index.html: missing social image metadata');
-requireCheck(/<link\b[^>]*rel=["']icon["']/i.test(home), 'index.html: missing favicon');
+const homeMeta = home.match(/<meta\b[^>]*>/gi) ?? [];
 const homeLinks = home.match(/<link\b[^>]*>/gi) ?? [];
+requireCheck(homeMeta.some(tag => attribute(tag, 'name') === 'description' && attribute(tag, 'content')?.trim()),
+    'index.html: missing meta description');
+for (const [key, name] of [['property', 'og:image'], ['name', 'twitter:image']]) {
+    const image = homeMeta.find(tag => attribute(tag, key) === name);
+    const content = attribute(image ?? '', 'content');
+    requireCheck(content?.startsWith(origin + '/'), 'index.html: expected same-site URL for ' + name);
+    checkReference('index.html', content);
+}
+requireCheck(homeLinks.some(tag => attribute(tag, 'rel') === 'icon' && attribute(tag, 'href')),
+    'index.html: missing favicon');
 requireCheck(homeLinks.some(tag => attribute(tag, 'rel') === 'canonical' && attribute(tag, 'href') === origin + '/'),
     'index.html: missing canonical URL');
 
 const notFound = read('404.html');
-requireCheck(/<meta\b[^>]*name=["']robots["'][^>]*content=["']noindex/i.test(notFound), '404.html: missing noindex');
 requireCheck(/href=["']\/["']/.test(notFound), '404.html: missing home recovery link');
 
 requireCheck(read('CNAME').trim() === 'www.starlightdaemon.dev', 'CNAME: unexpected custom domain');

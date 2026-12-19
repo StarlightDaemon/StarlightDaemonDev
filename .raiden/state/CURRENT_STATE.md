@@ -40,7 +40,7 @@ StarlightDaemonDev is the canonical production repository for the starlightdaemo
 
 ## Not Yet Done
 
-- No active blocking work identified.
+- Local checks and preview verification are recorded in the [work log](WORK_LOG.md#2026-12-19). See [OL-007](OPEN_LOOPS.md#active) for Windows preview verification. Publication requires owner approval.
 
 ## Known Constraints
 

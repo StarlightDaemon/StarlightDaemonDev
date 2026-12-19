@@ -4,7 +4,14 @@
 
 ## Active
 
-Nothing is open, deferred or held. OL-001 and OL-002 are closed.
+- OL-007 · open · Windows maintainer. Run [the preview helper](../../start-dev-server.ps1) with launcher-only and direct Python installations and with neither available. Verify loopback serving and the missing-interpreter message. [Linux verification](WORK_LOG.md#2026-12-19) does not cover PowerShell.
+
+## Closed
+
+- OL-003 · closed locally · Replaced pasted credential instructions with configured authentication. [Startup template](../local/prompts/instance-session-startup.md)
+- OL-004 · closed locally · Added offline regression fixtures for Pages paths, metadata and redirects. [Validator tests](../../_checks/validator.test.cjs)
+- OL-005 · closed locally · Integrated responsive typography, animation and page hook fixes through e726a83. [Verification](WORK_LOG.md#2026-12-19)
+- OL-006 · closed locally · Verified fragment navigation clears the sticky header. [Browser results](WORK_LOG.md#2026-12-19)
 
 ---
 
