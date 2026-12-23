@@ -20,13 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated local development and project reference instructions.
 - Limited automatic header animations to four seconds and made the settings button appear when its controls are ready.
 - Moved the retired CTRL, Hardlink Organizer and Hide RDP Connection Bar cards from Open Source Projects to Archived Projects.
-- Bumped the stylesheet cache-busting query (now `v=1.0.14`) and the display settings files (`v=1.0.3`), and refreshed the sitemap `lastmod` for the card changes.
+- Bumped the stylesheet cache-busting query (now `v=1.0.15`) and the display settings files (`v=1.0.3`), and refreshed the sitemap `lastmod` for the card changes.
 - Regression checks now cover the page hooks the scripts depend on (settings ids, script tags, theme and font names, footer), the footer year script, the settings button reveal, in-panel clicks, a second toggle click, Escape while closed, the skip-link target and the `lang` attribute itself.
 
 ### Removed
 - Retired the PowerShell preview helper and Windows testing requirement. Local development now targets Linux only.
 
 ### Fixed
+- Infrastructure skills now line up their status tags on the right, like the other skills panels.
+- Skills panels keep their thin dividers on screens 2300px and wider, where wide grey bars had appeared.
 - Skip links and section URLs now leave room above headings for the sticky header.
 - Project tags and links kept their normal size on short screens; they had shrunk with the window height because the cards don't measure height.
 - Sections 2–4 no longer flash into view before their slide-in starts.

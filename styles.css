@@ -801,6 +801,17 @@ section h2::after {
     gap: 2rem;
 }
 
+/* Each item stacks two label/status rows laid out like the other panels */
+.infra-grid li {
+    display: block;
+}
+
+.infra-grid li > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
 /* Responsive adjustment for infra-grid */
 @media (max-width: 600px) {
     .infra-grid {
@@ -955,8 +966,7 @@ section h2::after {
     /* Enforce 4 columns on 4K too */
     .skills-grid {
         grid-template-columns: repeat(4, 1fr) !important;
-        /* Fix overwrite */
-        gap: var(--space-2xl);
+        /* Fix overwrite. Keep the 1px gap: it draws the inner borders */
     }
 
     .skill-category {
